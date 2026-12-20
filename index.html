@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Preventing Malware Attacks — Defence-in-Depth Demonstration</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- Title & Introduction Interface -->
+    <header class="hero-header">
+      <h1>Preventing Malware Attacks: Viruses, Worms &amp; Trojans</h1>
+      <p class="subtitle">
+        Interactive classroom demonstration of defence-in-depth against malicious software designed to damage or secretly infiltrate computer systems.
+      </p>
+
+      <div class="key-idea-box" role="note">
+        <strong>Key idea:</strong> There is no single control that guarantees protection. Strong cybersecurity against malware uses several layers so that if one defence fails, another can detect, contain or stop the attack.
+      </div>
+
+      <div class="quick-actions" role="group" aria-label="Security preset actions">
+        <button type="button" id="btn-weak" class="toolbar-btn">Show Weak Security</button>
+        <button type="button" id="btn-recommended" class="toolbar-btn toolbar-btn-primary">Apply Recommended Controls</button>
+        <button type="button" id="btn-reset" class="toolbar-btn">Reset</button>
+      </div>
+    </header>
+
+    <!-- Main Two-Column Content Grid -->
+    <main class="main-grid">
+      <!-- Left Column: Attack Path and Security Layers + Choose the Defences -->
+      <section class="panel left-panel" aria-labelledby="attack-path-heading">
+        <h2 id="attack-path-heading" class="panel-heading">Attack Path and Security Layers</h2>
+        <p class="panel-intro">
+          Turn security controls on or off, then test whether a virus, worm, or trojan attack can progress.
+        </p>
+
+        <!-- 4 Defensive Stage Cards -->
+        <div class="stage-grid" role="group" aria-label="Attack path security layers">
+          <article id="stage-card-1" class="stage-card state-active">
+            <div class="stage-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+              </svg>
+            </div>
+            <h3 class="stage-title">1. Delivery &amp; Entry</h3>
+            <p class="stage-desc">
+              Route into a computer via infected downloads, phishing attachments, malicious links, or unknown USB drives.
+            </p>
+            <div class="control-pill" id="pill-stage-1">
+              Email, download &amp; USB filtering
+            </div>
+          </article>
+
+          <article id="stage-card-2" class="stage-card state-active">
+            <div class="stage-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <path d="M8 21h8" />
+                <path d="M12 17v4" />
+              </svg>
+            </div>
+            <h3 class="stage-title">2. Endpoint Execution</h3>
+            <p class="stage-desc">
+              Operating system, apps, and user permissions where viruses or disguised trojans attempt to launch.
+            </p>
+            <div class="control-pill" id="pill-stage-2">
+              Patching, hardening &amp; least privilege
+            </div>
+          </article>
+
+          <article id="stage-card-3" class="stage-card state-active">
+            <div class="stage-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="2" width="6" height="6" rx="1" />
+                <rect x="2" y="16" width="6" height="6" rx="1" />
+                <rect x="16" y="16" width="6" height="6" rx="1" />
+                <path d="M12 8v4" />
+                <path d="M5 16v-2a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2" />
+              </svg>
+            </div>
+            <h3 class="stage-title">3. Network Spread</h3>
+            <p class="stage-desc">
+              Connections between computers and shared folders that worms exploit to self-replicate across systems.
+            </p>
+            <div class="control-pill" id="pill-stage-3">
+              Firewall &amp; network segmentation
+            </div>
+          </article>
+
+          <article id="stage-card-4" class="stage-card state-active">
+            <div class="stage-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </div>
+            <h3 class="stage-title">4. System Integrity &amp; Recovery</h3>
+            <p class="stage-desc">
+              Background monitoring and clean recovery copies that protect against stealth infiltration or system damage.
+            </p>
+            <div class="control-pill" id="pill-stage-4">
+              Behaviour monitoring &amp; offline backups
+            </div>
+          </article>
+        </div>
+
+        <p class="progression-line">
+          Potential attack progression: Entry &rarr; Endpoint Execution &rarr; Network Spread &rarr; System Damage / Infiltration
+        </p>
+
+        <!-- Choose the Defences Checklist -->
+        <h2 class="sub-section-heading">Choose the Defences</h2>
+
+        <div class="defences-grid" role="group" aria-label="Security controls">
+          <label class="defence-card is-checked">
+            <input type="checkbox" class="defence-checkbox" id="ctrl-entry" checked />
+            <span class="defence-copy">
+              <span class="defence-title">Filter downloads, emails &amp; USB media</span>
+              <span class="defence-desc">
+                Block suspicious attachments, scan approved removable drives, and avoid unverified software downloads.
+              </span>
+            </span>
+          </label>
+
+          <label class="defence-card is-checked">
+            <input type="checkbox" class="defence-checkbox" id="ctrl-patch" checked />
+            <span class="defence-copy">
+              <span class="defence-title">Patch and harden endpoints</span>
+              <span class="defence-desc">
+                Keep operating systems and apps updated, remove unnecessary services, and apply application controls.
+              </span>
+            </span>
+          </label>
+
+          <label class="defence-card is-checked">
+            <input type="checkbox" class="defence-checkbox" id="ctrl-segment" checked />
+            <span class="defence-copy">
+              <span class="defence-title">Segment networks &amp; enable firewalls</span>
+              <span class="defence-desc">
+                Restrict unnecessary connections between devices and shared drives to slow or stop self-spreading worms.
+              </span>
+            </span>
+          </label>
+
+          <label class="defence-card is-checked">
+            <input type="checkbox" class="defence-checkbox" id="ctrl-privilege" checked />
+            <span class="defence-copy">
+              <span class="defence-title">Use least privilege</span>
+              <span class="defence-desc">
+                Limit administrator rights so disguised trojans and viruses cannot freely alter system files or settings.
+              </span>
+            </span>
+          </label>
+
+          <label class="defence-card is-checked">
+            <input type="checkbox" class="defence-checkbox" id="ctrl-monitor" checked />
+            <span class="defence-copy">
+              <span class="defence-title">Use antimalware &amp; behaviour monitoring</span>
+              <span class="defence-desc">
+                Continuously detect suspicious background activity, hidden infiltration, and unexpected file modifications.
+              </span>
+            </span>
+          </label>
+
+          <label class="defence-card is-checked">
+            <input type="checkbox" class="defence-checkbox" id="ctrl-backup" checked />
+            <span class="defence-copy">
+              <span class="defence-title">Maintain offline backups</span>
+              <span class="defence-desc">
+                Keep verified, disconnected backup copies so damaged systems and lost files can be restored safely.
+              </span>
+            </span>
+          </label>
+        </div>
+
+        <button type="button" id="btn-test" class="test-btn">Test the Defence</button>
+
+        <!-- Test Result Output Box -->
+        <div id="test-result" class="test-result hidden" role="status" aria-live="polite">
+          <h3 id="result-title" class="result-title"></h3>
+          <p id="result-body" class="result-body"></p>
+        </div>
+      </section>
+
+      <!-- Right Column: Security Readiness Sidebar -->
+      <aside class="panel right-panel" aria-labelledby="readiness-heading">
+        <h2 id="readiness-heading" class="panel-heading">Security Readiness</h2>
+
+        <!-- Defence Score Card -->
+        <section class="side-card" aria-labelledby="score-label">
+          <span id="score-label" class="score-label">DEFENCE SCORE</span>
+          <div id="score-value" class="score-value">100%</div>
+          <p id="score-status" class="score-status">Strong layered defence</p>
+          <div
+            class="progress-track"
+            role="progressbar"
+            aria-label="Defence score percentage"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="100"
+            id="progress-track"
+          >
+            <div id="progress-fill" class="progress-fill" style="width: 100%;"></div>
+          </div>
+        </section>
+
+        <!-- Defence-in-Depth Principle Card -->
+        <section class="side-card" aria-labelledby="principle-title">
+          <h3 id="principle-title" class="side-card-title">Defence-in-Depth Principle</h3>
+          <p class="principle-text">
+            Even if a virus, worm, or trojan gets past the first control, later controls can still block execution, prevent spread across the network, detect hidden activity, or restore damaged files from clean backups.
+          </p>
+
+          <ul class="legend-list" aria-label="Control status legend">
+            <li class="legend-item">
+              <span class="legend-dot dot-active" aria-hidden="true"></span>
+              <span>Defence active / attack interrupted</span>
+            </li>
+            <li class="legend-item">
+              <span class="legend-dot dot-missing" aria-hidden="true"></span>
+              <span>Defence missing / attack can progress</span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- Student Check Card -->
+        <section class="side-card" aria-labelledby="check-title">
+          <h3 id="check-title" class="side-card-title">Student Check</h3>
+          <p class="check-question">
+            Which strategy is strongest against malware such as viruses, worms, and trojans?
+          </p>
+
+          <div class="quiz-options" role="group" aria-label="Student Check choices">
+            <button type="button" class="quiz-option" data-correct="false">
+              Rely only on a single antivirus scan and ignore updates.
+            </button>
+            <button type="button" class="quiz-option" data-correct="false">
+              Disable firewalls and run every account as administrator.
+            </button>
+            <button type="button" class="quiz-option" data-correct="true">
+              Use multiple security layers across entry filtering, patching, network segmentation, monitoring, and offline backups.
+            </button>
+          </div>
+
+          <div id="quiz-feedback" class="quiz-feedback hidden" role="status" aria-live="polite"></div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Bottom Disclaimer -->
+    <footer class="site-footer">
+      Educational simulation only. The controls shown are high-level defensive concepts against malware (viruses, worms, and trojans) and do not replace a formal cybersecurity risk assessment or organisational security programme.
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
