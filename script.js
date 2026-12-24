@@ -1,293 +1,295 @@
-/* =========================================================
-   Preventing Malware Attacks — Defence-in-Depth Simulator
-   Client-side classroom simulation only. No real files affected.
-   ========================================================= */
+// Safe educational simulation logic for MCD1740 Cyber Safety Campaign.
+// No data is collected, stored, or sent externally.
 
-(function () {
-  "use strict";
-
-  // Top preset buttons
-  const btnWeak = document.getElementById("btn-weak");
-  const btnRecommended = document.getElementById("btn-recommended");
-  const btnReset = document.getElementById("btn-reset");
-
-  // Defence checkboxes mapped across the 4 stages
-  const ctrlEntry = document.getElementById("ctrl-entry");
-  const ctrlPatch = document.getElementById("ctrl-patch");
-  const ctrlSegment = document.getElementById("ctrl-segment");
-  const ctrlPrivilege = document.getElementById("ctrl-privilege");
-  const ctrlMonitor = document.getElementById("ctrl-monitor");
-  const ctrlBackup = document.getElementById("ctrl-backup");
-
-  const allCheckboxes = [
-    ctrlEntry,
-    ctrlPatch,
-    ctrlSegment,
-    ctrlPrivilege,
-    ctrlMonitor,
-    ctrlBackup
-  ];
-
-  // Stage cards & status pills
-  const stageCards = [
-    document.getElementById("stage-card-1"),
-    document.getElementById("stage-card-2"),
-    document.getElementById("stage-card-3"),
-    document.getElementById("stage-card-4")
-  ];
-
-  const pillStage1 = document.getElementById("pill-stage-1");
-  const pillStage2 = document.getElementById("pill-stage-2");
-  const pillStage3 = document.getElementById("pill-stage-3");
-  const pillStage4 = document.getElementById("pill-stage-4");
-
-  // Security Readiness score elements
-  const scoreValue = document.getElementById("score-value");
-  const scoreStatus = document.getElementById("score-status");
-  const progressTrack = document.getElementById("progress-track");
-  const progressFill = document.getElementById("progress-fill");
-
-  // Test button & result box
-  const btnTest = document.getElementById("btn-test");
-  const testResult = document.getElementById("test-result");
-  const resultTitle = document.getElementById("result-title");
-  const resultBody = document.getElementById("result-body");
-
-  // Student Check quiz elements
-  const quizOptions = document.querySelectorAll(".quiz-option");
-  const quizFeedback = document.getElementById("quiz-feedback");
-
-  function setStageVisual(cardEl, stateClass) {
-    cardEl.classList.remove("state-active", "state-partial", "state-missing", "is-interrupted");
-    cardEl.classList.add(stateClass);
+const STAGES = [
+  {
+    icon: "🕵️",
+    title: "Information Gathering (Oversharing on Social Media)",
+    summary:
+      "Attackers passively collect small pieces of personal information from public social media posts, stories, and public profiles.",
+    bullets: [
+      'Alex posts a photo of a new student ID card on Instagram Stories with the caption "First day of semester!".',
+      "Even without posting a password, the photo exposes full name, Student ID number, and university affiliation.",
+      "Combining details from bios (birthday, hometown, pet names) helps attackers craft convincing, personalised scams."
+    ],
+    takeaway:
+      "Never share ID cards, boarding passes, mail, or personal contact details on public social media."
+  },
+  {
+    icon: "🎣",
+    title: "Credential Acquisition (Targeted Phishing Email)",
+    summary:
+      "Using the gathered details, an attacker sends a personalised message posing as a trusted organisation to trick the target into handing over login details.",
+    bullets: [
+      "The message includes Alex's real Student ID so the warning appears official and urgent.",
+      "It pressures Alex to act within 2 hours to reduce careful thinking and trigger panic.",
+      "A fake verification link asks for sensitive credentials (date of birth and current password) that legitimate IT teams never request via email."
+    ],
+    takeaway:
+      "Always verify unexpected account warnings directly through an official bookmark or portal—never through email links."
+  },
+  {
+    icon: "🔓",
+    title: "Account Takeover (Impersonation & Lockout)",
+    summary:
+      "Once login credentials are obtained, an attacker may log into the victim's email or student account and quickly lock the real owner out.",
+    bullets: [
+      "Changing recovery emails, phone numbers, or passwords blocks the student from regaining access.",
+      "Attackers can read saved emails to locate bank notifications, identity documents, or links to other connected services.",
+      "With access to the account, the attacker can impersonate Alex when messaging classmates, lecturers, or friends."
+    ],
+    takeaway:
+      "Using unique passwords and enabling multi-factor authentication (MFA) adds a critical barrier even if a password leaks."
+  },
+  {
+    icon: "⚠️",
+    title: "Exploitation (Financial & Academic Damage)",
+    summary:
+      "In the final stage, stolen information and hijacked accounts are misused for financial gain, wider scams, or ongoing impersonation.",
+    bullets: [
+      "Exposed personal details may be used to apply for fraudulent services, make unauthorised purchases, or target additional accounts.",
+      "Classmates and contacts may receive scam messages sent from Alex's compromised university inbox.",
+      "Cleaning up the damage can require weeks of contacting support teams, banks, and updating credentials across platforms."
+    ],
+    takeaway:
+      "Early detection and fast reporting through official university IT and banking channels limit the long-term impact."
   }
+];
 
-  function getScoreLabel(score) {
-    if (score === 100) {
-      return "Strong layered defence";
-    }
-    if (score >= 67) {
-      return "Good layered defence (some gaps)";
-    }
-    if (score >= 33) {
-      return "Partial defence — elevated risk";
-    }
-    if (score > 0) {
-      return "Minimal defence — high risk";
-    }
-    return "No active defences";
+const FLAG_INFO = {
+  sender: {
+    badge: "Red Flag Found · Sender",
+    title: "Unofficial / Look-alike Sender Domain",
+    copy:
+      "The display name says 'Student IT Support', which anyone can fake, but the actual domain is 'monash-verify-portal.example' rather than the university's real official domain. Always inspect the full address after the @ symbol."
+  },
+  studentId: {
+    badge: "Red Flag Found · Personalisation",
+    title: "Exposed Student ID Used for Trust",
+    copy:
+      "Scammers often include real details pulled from social media photos (like Alex's ID card post in Stage 1) to make a fake email seem genuine. Knowing your name or Student ID does not prove the sender is legitimate."
+  },
+  urgency: {
+    badge: "Red Flag Found · Urgency",
+    title: "Artificial 2-Hour Deadline & Fear Tactic",
+    copy:
+      "Threatening permanent account suspension within 2 hours is designed to cause panic so you act quickly without checking with IT support or noticing other clues."
+  },
+  credentials: {
+    badge: "Red Flag Found · Credential Request",
+    title: "Asking for Sensitive Personal Details",
+    copy:
+      "Legitimate IT support desks will never email you asking for your current password or date of birth through a link. Requests for passwords via email are a major warning sign of phishing."
   }
+};
 
-  function updateInterface() {
-    // Sync defence card highlight with checkbox state
-    allCheckboxes.forEach(function (box) {
-      const parentCard = box.closest(".defence-card");
-      if (parentCard) {
-        parentCard.classList.toggle("is-checked", box.checked);
-      }
-    });
-
-    // Calculate Defence Score
-    const activeCount = allCheckboxes.filter(function (box) {
-      return box.checked;
-    }).length;
-    const score = Math.round((activeCount / allCheckboxes.length) * 100);
-
-    scoreValue.textContent = score + "%";
-    scoreStatus.textContent = getScoreLabel(score);
-    progressFill.style.width = score + "%";
-    progressTrack.setAttribute("aria-valuenow", String(score));
-
-    // Stage 1: Delivery & Entry (ctrlEntry)
-    if (ctrlEntry.checked) {
-      setStageVisual(stageCards[0], "state-active");
-      pillStage1.textContent = "Email, download & USB filtering";
-    } else {
-      setStageVisual(stageCards[0], "state-missing");
-      pillStage1.textContent = "Entry filtering missing";
-    }
-
-    // Stage 2: Endpoint Execution (ctrlPatch + ctrlPrivilege)
-    const stage2Count = (ctrlPatch.checked ? 1 : 0) + (ctrlPrivilege.checked ? 1 : 0);
-    if (stage2Count === 2) {
-      setStageVisual(stageCards[1], "state-active");
-      pillStage2.textContent = "Patching, hardening & least privilege";
-    } else if (stage2Count === 1) {
-      setStageVisual(stageCards[1], "state-partial");
-      pillStage2.textContent = ctrlPatch.checked
-        ? "Patching active (least privilege off)"
-        : "Least privilege active (patching off)";
-    } else {
-      setStageVisual(stageCards[1], "state-missing");
-      pillStage2.textContent = "Endpoint controls missing";
-    }
-
-    // Stage 3: Network Spread (ctrlSegment)
-    if (ctrlSegment.checked) {
-      setStageVisual(stageCards[2], "state-active");
-      pillStage3.textContent = "Firewall & network segmentation";
-    } else {
-      setStageVisual(stageCards[2], "state-missing");
-      pillStage3.textContent = "Segmentation missing";
-    }
-
-    // Stage 4: System Integrity & Recovery (ctrlMonitor + ctrlBackup)
-    const stage4Count = (ctrlMonitor.checked ? 1 : 0) + (ctrlBackup.checked ? 1 : 0);
-    if (stage4Count === 2) {
-      setStageVisual(stageCards[3], "state-active");
-      pillStage4.textContent = "Behaviour monitoring & offline backups";
-    } else if (stage4Count === 1) {
-      setStageVisual(stageCards[3], "state-partial");
-      pillStage4.textContent = ctrlMonitor.checked
-        ? "Monitoring active (offline backup off)"
-        : "Offline backup active (monitoring off)";
-    } else {
-      setStageVisual(stageCards[3], "state-missing");
-      pillStage4.textContent = "Monitoring & backups missing";
-    }
+const CHOICE_INFO = {
+  click: {
+    tone: "tone-danger",
+    badge: "Risky Choice",
+    title: "Clicking the Link Puts the Account at Risk",
+    copy:
+      "In a real phishing attack, clicking the link would lead to a look-alike website designed to capture Alex's credentials—enabling Stage 3 (Account Takeover). Safe simulation note: no URL was opened and no data was collected."
+  },
+  verify: {
+    tone: "tone-safe",
+    badge: "Safe Choice",
+    title: "Good Call! Verify Through Official Channels",
+    copy:
+      "Instead of clicking the email button, Alex ignores the link, opens the official student portal via a saved bookmark, and checks with official IT support directly. Explore our partner's Prevention & Protection demonstration for more tips."
   }
+};
 
-  function runDefenceTest() {
-    updateInterface();
-    testResult.classList.remove("hidden", "result-breach");
-
-    // Stage 1 stops the attack
-    if (ctrlEntry.checked) {
-      stageCards[0].classList.add("is-interrupted");
-      resultTitle.textContent = "Attack interrupted at Stage 1.";
-      resultBody.textContent =
-        "Email, download, and removable-media filtering prevents or greatly reduces the chance that viruses, worms, or trojans enter the computer. Other security layers should still remain active because no single control is perfect.";
-      return;
+const IMPACT_DATA = {
+  individual: [
+    {
+      icon: "💳",
+      title: "Financial Loss",
+      desc: "Unauthorized bank transfers, fraudulent credit card charges, and long-term damage to personal credit scores."
+    },
+    {
+      icon: "🎓",
+      title: "Academic & Reputation Harm",
+      desc: "Attackers can access coursework, lock students out of Moodle, or send scam messages to classmates under their name."
+    },
+    {
+      icon: "😰",
+      title: "Emotional Stress & Time Cost",
+      desc: "High anxiety, loss of privacy, and weeks spent contacting banks, changing passwords, and recovering stolen accounts."
     }
-
-    // Stage 2 stops execution
-    if (ctrlPatch.checked || ctrlPrivilege.checked) {
-      stageCards[1].classList.add("is-interrupted");
-      const activeList = [];
-      if (ctrlPatch.checked) activeList.push("endpoint patching and hardening");
-      if (ctrlPrivilege.checked) activeList.push("least-privilege permissions");
-
-      resultTitle.textContent = "Attack passed Stage 1, interrupted at Stage 2.";
-      resultBody.textContent =
-        "With entry filtering disabled, the malicious file reached the device—but " +
-        activeList.join(" and ") +
-        " blocked or limited viruses and disguised trojans from executing with full system access.";
-      return;
+  ],
+  organisation: [
+    {
+      icon: "🖥️",
+      title: "Data Exposure & Disruption",
+      desc: "Compromised student or staff accounts can expose internal emails, sensitive documents, and disrupt campus IT services."
+    },
+    {
+      icon: "🏛️",
+      title: "Reputational & Trust Damage",
+      desc: "If attackers send scams from trusted institutional accounts, students, families, and partners may lose confidence in the organisation."
+    },
+    {
+      icon: "📋",
+      title: "Financial & Compliance Costs",
+      desc: "Organisations face incident response expenses, account recovery workloads, potential privacy reporting duties, and security upgrades."
     }
+  ]
+};
 
-    // Stage 3 stops network spread
-    if (ctrlSegment.checked) {
-      stageCards[2].classList.add("is-interrupted");
-      resultTitle.textContent = "Attack passed Stages 1–2, interrupted at Stage 3.";
-      resultBody.textContent =
-        "The malware executed on the initial device, but firewalls and network segmentation blocked self-spreading worms from moving laterally to other computers and shared folders.";
-      return;
-    }
+const foundFlags = new Set();
 
-    // Stage 4 detects infiltration or recovers from damage
-    if (ctrlMonitor.checked || ctrlBackup.checked) {
-      stageCards[3].classList.add("is-interrupted");
-      let detail = "";
-      if (ctrlMonitor.checked && ctrlBackup.checked) {
-        detail =
-          "Antimalware and behaviour monitoring detected suspicious activity to stop silent infiltration, while offline backups ensure damaged files and systems can be restored safely.";
-      } else if (ctrlMonitor.checked) {
-        detail =
-          "Antimalware and behaviour monitoring flagged abnormal background processes and halted further damage. Adding offline backups provides a clean recovery path if files were already altered.";
-      } else {
-        detail =
-          "Without live monitoring, hidden malware could operate unnoticed—however, verified offline backups let you restore clean systems and data after removing the threat.";
-      }
+const stageTabs = document.querySelectorAll(".stage-tab");
+const stageCounter = document.getElementById("stage-counter");
+const stageDetail = document.getElementById("stage-detail");
 
-      resultTitle.textContent = "Attack passed Stages 1–3, contained at Stage 4.";
-      resultBody.textContent = detail;
-      return;
-    }
+const flagButtons = document.querySelectorAll(".flag-hotspot");
+const flagCounter = document.getElementById("flag-counter");
+const choiceButtons = document.querySelectorAll(".choice-btn");
+const fakeLinkBtn = document.getElementById("fake-link-btn");
+const feedbackPanel = document.getElementById("feedback-panel");
+const resetBtn = document.getElementById("reset-scenario-btn");
 
-    // All controls disabled
-    testResult.classList.add("result-breach");
-    resultTitle.textContent = "Attack progressed through all 4 stages.";
-    resultBody.textContent =
-      "Because all security controls are turned off, simulated malware could enter via email, downloads, or USB drives, execute with full privileges, spread across the network as a worm, and damage or secretly infiltrate the system with no clean backup for recovery.";
-  }
+const impactButtons = document.querySelectorAll(".toggle-btn");
+const impactGrid = document.getElementById("impact-grid");
 
-  function applyWeakSecurity() {
-    allCheckboxes.forEach(function (box) {
-      box.checked = false;
-    });
-    runDefenceTest();
-  }
+function renderStage(index) {
+  const stage = STAGES[index];
+  if (!stage) return;
 
-  function applyRecommendedControls() {
-    allCheckboxes.forEach(function (box) {
-      box.checked = true;
-    });
-    updateInterface();
-    if (!testResult.classList.contains("hidden")) {
-      runDefenceTest();
-    }
-  }
-
-  function resetSimulation() {
-    allCheckboxes.forEach(function (box) {
-      box.checked = true;
-    });
-    testResult.classList.add("hidden");
-    testResult.classList.remove("result-breach");
-    resultTitle.textContent = "";
-    resultBody.textContent = "";
-
-    quizOptions.forEach(function (opt) {
-      opt.classList.remove("selected-correct", "selected-wrong");
-    });
-    quizFeedback.classList.add("hidden");
-    quizFeedback.textContent = "";
-
-    updateInterface();
-  }
-
-  function handleStudentCheck(button) {
-    const isCorrect = button.getAttribute("data-correct") === "true";
-
-    quizOptions.forEach(function (opt) {
-      opt.classList.remove("selected-correct", "selected-wrong");
-    });
-
-    quizFeedback.classList.remove("hidden");
-
-    if (isCorrect) {
-      button.classList.add("selected-correct");
-      quizFeedback.innerHTML =
-        "<strong>Correct!</strong> Defence-in-depth combines multiple layers so that if one control fails, later layers can block viruses, contain worms, detect trojans, or restore damaged systems.";
-    } else {
-      button.classList.add("selected-wrong");
-      quizFeedback.innerHTML =
-        "<strong>Not quite — try again.</strong> Consider why relying on a single defence or removing controls leaves systems open to infiltration and damage.";
-    }
-  }
-
-  // Event listeners
-  btnWeak.addEventListener("click", applyWeakSecurity);
-  btnRecommended.addEventListener("click", applyRecommendedControls);
-  btnReset.addEventListener("click", resetSimulation);
-
-  allCheckboxes.forEach(function (box) {
-    box.addEventListener("change", function () {
-      updateInterface();
-      if (!testResult.classList.contains("hidden")) {
-        runDefenceTest();
-      }
-    });
+  stageTabs.forEach((tab, i) => {
+    const isActive = i === index;
+    tab.classList.toggle("active", isActive);
+    tab.setAttribute("aria-selected", String(isActive));
   });
 
-  btnTest.addEventListener("click", runDefenceTest);
+  stageCounter.textContent = `Stage ${index + 1} of ${STAGES.length}`;
 
-  quizOptions.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      handleStudentCheck(btn);
-    });
+  const bulletsHtml = stage.bullets.map((item) => `<li>${item}</li>`).join("");
+
+  stageDetail.innerHTML = `
+    <div class="stage-detail-head">
+      <div class="stage-detail-icon" aria-hidden="true">${stage.icon}</div>
+      <div>
+        <h3 class="stage-detail-title">${stage.title}</h3>
+        <p class="stage-detail-summary">${stage.summary}</p>
+      </div>
+    </div>
+    <ul class="stage-bullets">${bulletsHtml}</ul>
+    <div class="takeaway-box">
+      <strong>Key Takeaway:</strong> ${stage.takeaway}
+    </div>
+  `;
+}
+
+function updateFlagCounter() {
+  const count = foundFlags.size;
+  const total = flagButtons.length;
+  flagCounter.textContent = `Red Flags Found: ${count} / ${total}`;
+  flagCounter.classList.toggle("complete", count === total);
+}
+
+function showFeedback(toneClass, badgeText, titleText, copyText) {
+  feedbackPanel.className = `feedback-panel ${toneClass}`;
+  feedbackPanel.innerHTML = `
+    <span class="feedback-badge">${badgeText}</span>
+    <h4 class="feedback-heading">${titleText}</h4>
+    <p class="feedback-copy">${copyText}</p>
+  `;
+}
+
+function renderImpact(view) {
+  const cards = IMPACT_DATA[view] || IMPACT_DATA.individual;
+
+  impactButtons.forEach((btn) => {
+    const isActive = btn.dataset.impact === view;
+    btn.classList.toggle("active", isActive);
+    btn.setAttribute("aria-selected", String(isActive));
   });
 
-  // Initial state
-  updateInterface();
-})();
+  impactGrid.innerHTML = cards
+    .map(
+      (card) => `
+      <article class="impact-card">
+        <span class="impact-icon" aria-hidden="true">${card.icon}</span>
+        <h3 class="impact-title">${card.title}</h3>
+        <p class="impact-desc">${card.desc}</p>
+      </article>
+    `
+    )
+    .join("");
+}
+
+function resetScenario() {
+  foundFlags.clear();
+  flagButtons.forEach((btn) => {
+    btn.classList.remove("found", "selected");
+  });
+  updateFlagCounter();
+  feedbackPanel.className = "feedback-panel";
+  feedbackPanel.innerHTML = `
+    <div class="feedback-empty">
+      <span class="feedback-icon" aria-hidden="true">&#128269;</span>
+      <p class="feedback-title">
+        Select a Red Flag hotspot on the email or choose one of Alex's actions above.
+      </p>
+      <p class="feedback-sub">Explanations will appear here immediately.</p>
+    </div>
+  `;
+}
+
+// Event Listeners
+stageTabs.forEach((tab) => {
+  tab.addEventListener("click", () => {
+    renderStage(Number(tab.dataset.stage));
+  });
+});
+
+flagButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const key = btn.dataset.flag;
+    const info = FLAG_INFO[key];
+    if (!info) return;
+
+    foundFlags.add(key);
+    flagButtons.forEach((el) => el.classList.remove("selected"));
+    btn.classList.add("found", "selected");
+    updateFlagCounter();
+
+    const suffix =
+      foundFlags.size === flagButtons.length
+        ? " You found all 4 red flags in this simulated email!"
+        : "";
+    showFeedback("tone-flag", info.badge, info.title, info.copy + suffix);
+  });
+});
+
+choiceButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const choice = CHOICE_INFO[btn.dataset.choice];
+    if (!choice) return;
+    showFeedback(choice.tone, choice.badge, choice.title, choice.copy);
+  });
+});
+
+fakeLinkBtn.addEventListener("click", () => {
+  showFeedback(
+    "tone-danger",
+    "Safe Simulation Intercepted",
+    "No External Link Opened — No Data Collected",
+    "In a real phishing attack, this button would take you to a fake login page. Because this is an educational demo, the button is safely disabled and only triggers this warning message."
+  );
+});
+
+resetBtn.addEventListener("click", resetScenario);
+
+impactButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    renderImpact(btn.dataset.impact);
+  });
+});
+
+// Initialize default views
+renderStage(0);
+updateFlagCounter();
+renderImpact("individual");

@@ -1,35 +1,43 @@
-# Preventing Malware Attacks — Interactive Classroom Demonstration
+# Identity Theft: Interactive Attack Simulation
 
-**Topic:** *Malware: Malicious software like viruses, worms, and trojans designed to damage or secretly infiltrate computer systems.*
+**MCD1740 Assignment 4 — Cyber Safety Campaign (Educational Use Only)**
 
-## Overview
-This interactive, browser-based classroom simulation demonstrates **defence-in-depth** against malware—including viruses, worms, and trojans. It helps students explore how layered security controls work together so that if one defence fails, another can detect, contain, or stop the attack.
+An interactive, single-page educational web simulation designed to help beginner students recognize how identity theft occurs at a high level, spot phishing red flags in a safe mock email, and compare individual versus organisational consequences.
 
-Everything runs locally in the browser using HTML, CSS, and JavaScript. **No real malware, exploits, scripts, or harmful payloads are included, and no real files or system settings are accessed or changed.**
+## Safety Notice
 
-## Features
-- **Title & Introduction Interface:** Clear topic heading, subtitle, **Key idea** callout box, and quick-action toolbar (**Show Weak Security**, **Apply Recommended Controls**, and **Reset**).
-- **Attack Path and Security Layers:** Four visual stage cards (**1. Delivery & Entry**, **2. Endpoint Execution**, **3. Network Spread**, and **4. System Integrity & Recovery**) linked to toggleable security controls.
-- **Choose the Defences:** Six interactive checkboxes covering email/download/USB controls, patching & hardening, network segmentation, least privilege, antimalware & behaviour monitoring, and offline backups.
-- **Test the Defence:** Evaluates the selected controls and explains where the simulated malware attack is interrupted—or warns if it passes through all four stages.
-- **Security Readiness Sidebar:** Live **Defence Score** (`0%`–`100%`) with blue progress bar, **Defence-in-Depth Principle** explanation and status legend, and an interactive **Student Check** quiz.
+This project is a **100% safe educational simulation**:
+- No data is collected, stored, or transmitted.
+- No external URLs, forms, password inputs, or tracking scripts are included.
+- All buttons and email hotspots run purely locally in the browser to display educational feedback.
+- The simulated phishing sender uses the RFC 2606 reserved `.example` domain (`monash-verify-portal.example`), which cannot resolve to a real site.
 
-## Project Structure
-- `index.html` — Page structure and semantic markup for the demonstration.
-- `styles.css` — Black background, white Arial typography, and shades-of-blue responsive layout.
-- `script.js` — Client-side defence toggles, preset buttons, attack-path testing, Defence Score, and Student Check logic.
-- `README.md` — Project overview, local viewing instructions, and GitHub Pages guide.
+## Files Included
 
-## How to View Locally
-Do **not** open `index.html` directly from inside the `.zip` archive viewer, or your browser will load it without `styles.css` and `script.js` (appearing as plain white unstyled text).
-1. Extract all files from this ZIP archive into a single folder.
-2. Confirm `README.md`, `index.html`, `script.js`, and `styles.css` sit together in that same folder.
-3. Double-click `index.html` inside the extracted folder.
+- `index.html` — Page structure and accessible semantic markup for the interactive simulation.
+- `styles.css` — Responsive black-background theme with white Arial font across the entire page and a unified blue color scheme.
+- `script.js` — Client-side logic for the 4-stage attack timeline, red flag hotspot inspector, action choice feedback, and impact view toggle. *(Note: `script.js` is used instead of `script.exe` because web browsers execute JavaScript `.js` files safely on the client side; Windows `.exe` executables cannot run inside browsers or be hosted on Google Sites.)*
+- `README.md` — Project documentation, setup steps, and assignment notes.
 
-## How to Publish on GitHub Pages
-1. Create a new public repository on GitHub (for example, `malware-defence-simulator`).
-2. Extract this ZIP file first, then upload all four files (`README.md`, `index.html`, `script.js`, `styles.css`) directly to the **root** of the repository.
-3. Commit the files to the `main` branch.
-4. Go to **Settings → Pages** in your GitHub repository.
-5. Under **Build and deployment**, set **Source** to **Deploy from a branch**, select `main` and `/ (root)`, and click **Save**.
-6. Wait 1–2 minutes for GitHub Pages to build. Your live URL will appear at the top of the Pages settings page.
+## How to Run Locally
+
+1. Extract all files from the ZIP archive into a single folder.
+2. Keep `index.html`, `styles.css`, and `script.js` in the same directory.
+3. Double-click `index.html` to open it in any modern web browser (Chrome, Edge, Firefox, Safari).
+
+No build tools, package managers, or internet connection are required.
+
+## Publishing / Embedding Checklist (Before You Submit)
+
+- [ ] Replace `[Your Name]` in the bottom credits card of `index.html` with your name as the Attack creator.
+- [ ] Replace or update the simulated email persona details if needed for your team's scenario.
+- [ ] Link your partner's **Prevention and Protection** demonstration where noted.
+- [ ] Add credible, verified sources (e.g., ACSC / Scamwatch / government cyber safety guides) to your **References** page.
+- [ ] Keep all initial prompts, refinement prompts, and relevant AI outputs documented on your **AI Prompts** page.
+- [ ] Test every stage card, email flag hotspot, action button, reset button, and impact toggle inside Google Sites.
+
+## Use of Generative AI
+
+Generative AI was used to help draft, structure, and code this safe educational web demonstration. Before publishing:
+- Review every explanation and statistic against credible sources and correct anything inaccurate or unclear.
+- Document your full prompting and refinement process (not just the final output) on your dedicated **AI Prompts** page.
